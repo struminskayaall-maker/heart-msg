@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>heart.PROTOCOL_v2.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #050507;
+      color: #f3f4f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    #intro {
+      width: min(520px, 92vw);
+      padding: 24px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .sys { color: #e11d48; }
+    .ok { color: #22c55e; font-weight: 700; }
+    .btn {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #881337;
+      color: #ffe4e6;
+      border: 1px solid #fb7185;
+      padding: 12px 20px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .hint {
+      margin-top: 12px;
+      color: #9ca3af;
+      font-size: 12px;
+    }
+    #stage {
+      display: none;
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+    .phrase {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      user-select: none;
+      text-shadow: 0 0 12px rgba(244, 63, 94, 0.25);
+    }
+    .phrase.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="intro">
+    <div><span class="sys">[system]</span> Initializing heart.PROTOCOL_v2.0...</div>
+    <div><span class="ok">[status]</span> READY</div>
+    <div style="margin-top: 14px;">&gt; Секретное сообщение для тебя, открой его</div>
+    <div class="btn" id="openBtn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</div>
+    <div class="hint">(или просто нажми в любом месте)</div>
+  </div>
+
+  <div id="stage"></div>
+
+  <script>
+    const phrases = [
+      "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+      "Ti amo", "Σ' αγαπώ", "Seni seviyorum", "Kocham cię", "Eu te amo",
+      "Anh yêu em", "我爱你", "사랑해", "Ik hou van jou", "Jag älskar dig",
+      "ฉันรักเธอ", "मैं तुमसे प्यार करता हूँ"
+    ];
+
+    const intro = document.getElementById("intro");
+    const stage = document.getElementById("stage");
+    let started = false;
+
+    function heartPoints(count, scaleX, scaleY, cx, cy) {
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        pts.push({ x: cx + x * scaleX, y: cy + y * scaleY });
+      }
+      return pts;
+    }
+
+    function startHeart() {
+      if (started) return;
+      started = true;
+      intro.style.display = "none";
+      stage.style.display = "block";
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cx = w / 2;
+      const cy = h / 2 + 10;
+      const scale = Math.min(w, h) / 42;
+
+      const rings = [
+        { count: 44, sx: scale * 1.05, sy: scale * 0.95, size: 15, color: "#fda4af" },
+        { count: 30, sx: scale * 0.72, sy: scale * 0.65, size: 13, color: "#fb7185" },
+        { count: 16, sx: scale * 0.38, sy: scale * 0.34, size: 12, color: "#e11d48" }
+      ];
+
+      const nodes = [];
+      rings.forEach((r) => {
+        heartPoints(r.count, r.sx, r.sy, cx, cy).forEach((p, idx) => {
+          const el = document.createElement("div");
+          el.className = "phrase";
+          el.textContent = (idx % 5 === 0) ? "Я тебя люблю" : phrases[idx % phrases.length];
+          el.style.left = `${p.x}px`;
+          el.style.top = `${p.y}px`;
+          el.style.fontSize = `${r.size}px`;
+          el.style.color = r.color;
+          stage.appendChild(el);
+          nodes.push(el);
+        });
+      });
+
+      nodes.forEach((el, i) => {
+        setTimeout(() => el.classList.add("show"), i * 35);
+      });
+    }
+
+    document.body.addEventListener("click", startHeart);
+  </script>
+</body>
+</html>
